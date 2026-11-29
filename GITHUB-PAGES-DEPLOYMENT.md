@@ -72,3 +72,29 @@ Switches back to the source-code branch so you can continue development.
 **Important:** Follow the commands in the specified order. Always commit your source changes before switching branches and generating a deployment build.
 
 ---
+
+## GitHub Pages Deployment via Script
+
+The repository includes a `deploy-github-pages.bat` script to automate the GitHub Pages deployment workflow.
+
+Before running the script:
+
+- Make sure all source-code changes are committed on the `main` branch.
+- Ensure the `gh-pages` branch has already been created.
+- Confirm that the Git remote is configured as `origin`.
+
+Run the batch file from the project directory:
+
+```bash
+deploy-github-pages.bat
+```
+
+The script automatically:
+
+1. Switches to `gh-pages` and merges the latest `main` changes.
+2. Generates a production build using `npm run build`.
+3. Adds and commits the `dist` directory.
+4. Pushes the build to the remote `gh-pages` branch using Git subtree.
+5. Returns to the `main` branch.
+
+**Note:** The script includes basic error checking and attempts to return to `main` if deployment fails. Resolve any Git errors or merge conflicts before running it again.

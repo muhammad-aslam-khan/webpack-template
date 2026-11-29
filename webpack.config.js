@@ -55,6 +55,7 @@ export default {
 			title: "webpack App", // Change it the name of your web app, title here will be inserted in html file in <title> tag if configured there with <%= htmlWebpackPlugin.options.title %>
 			filename: "index.html", // The output file name, can be changed, if omitted the default is also index.html
 			template: "src/template.html",
+			// favicon: "src/assets/favicon.svg", // To us this property, uncomment and update the actual favicon file name
 		}),
 	],
 };
