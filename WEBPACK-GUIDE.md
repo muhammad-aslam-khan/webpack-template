@@ -183,7 +183,45 @@ Make sure the following are installed:
 - [npm](https://www.npmjs.com/) — Installed automatically with Node.js.
 - [Git](https://git-scm.com/) — Optional, but recommended for version control.
 
-### 2.2 Install Dependencies
+### 2.2 Understanding `package.json`
+
+The `package.json` file contains the project metadata, npm scripts, and dependencies required by the development environment.
+
+This template comes with the following Webpack-related dependencies already configured:
+
+| Package               | Purpose                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| `webpack`             | Core bundling tool that processes JavaScript, CSS, and other project assets.                       |
+| `webpack-cli`         | Provides the command-line interface for running Webpack commands.                                  |
+| `webpack-dev-server`  | Starts a local development server for testing the application during development.                  |
+| `html-webpack-plugin` | Generates the final HTML file and automatically includes the generated JavaScript and CSS bundles. |
+
+**Customizing Dependencies**
+
+The included dependencies provide a starting point for developing Webpack-based web applications. Depending on your project requirements, you may need additional packages or may not need some of the existing ones.
+
+- Keep `webpack` and `webpack-cli` as they are required for the Webpack build workflow.
+- Keep `html-webpack-plugin` if you want Webpack to generate the HTML file from a template.
+- Keep `webpack-dev-server` if you intend to use the local development server through `npm run dev`.
+- Remove any dependency that you do not intend to use in your project.
+
+For example, if you decide not to use the Webpack development server, you can remove `webpack-dev-server` and the corresponding `dev` script from `package.json`.
+
+To remove an installed dependency, run:
+
+```bash
+npm uninstall package-name
+```
+
+To install an additional dependency, run:
+
+```bash
+npm install package-name
+```
+
+**Note:** After changing dependencies, npm automatically updates `package.json` and `package-lock.json`. Keep both files in version control so that the project's dependency setup can be reproduced on another system.
+
+### 2.3 Install Dependencies
 
 After cloning or downloading the project, open a terminal in the project directory and run:
 
@@ -193,7 +231,39 @@ npm install
 
 This installs the dependencies listed in `package.json` and creates the `node_modules` directory.
 
-### 2.3 Build the Application
+**Removing Unnecessary Dependencies**
+
+You do not need to install every dependency included in this template. If you know that your project will not use a particular package, you can simply remove its entry from the `devDependencies` section of `package.json` before running `npm install`.
+
+For example, if you do not intend to use Webpack's development server, remove the following entry:
+
+```json
+"webpack-dev-server": "^6.1.0"
+```
+
+Also remove the corresponding `dev` script:
+
+```json
+"dev": "webpack serve"
+```
+
+Then run:
+
+```bash
+npm install
+```
+
+npm will install only the dependencies remaining in `package.json` and update `package-lock.json` accordingly.
+
+Alternatively, if you have already installed the dependencies, you can remove a package using:
+
+```bash
+npm uninstall package-name
+```
+
+**Tip:** Review and customize `package.json` immediately after cloning the template, before installing dependencies. This avoids installing packages that your project does not need.
+
+### 2.4 Build the Application
 
 Run the following command:
 
@@ -263,7 +333,7 @@ The generated files include:
 
 [Back to Contents](#contents)
 
-### 2.4 Start the Development Server
+### 2.5 Start the Development Server
 
 Run:
 
@@ -281,7 +351,7 @@ http://localhost:3300
 
 Changes to the source files can be reflected in the browser through the development server's refresh and hot-reloading features.
 
-### 2.5 Project Structure
+### 2.6 Project Structure
 
 The template follows this general directory structure:
 
@@ -294,11 +364,14 @@ project/
 │   ├── styles.css
 │   └── template.html
 │
-├── dist/                  # Generated build files
-├── node_modules/          # Installed dependencies
+├── dist/                       # Generated build files
+├── node_modules/               # Installed dependencies
 ├── .gitignore
+├── GITHUB-PAGES-DEPLOYMENT.md  # Guide for deployment of build demo app
 ├── package.json
 ├── package-lock.json
+├── README.md                   # Project README file, user should modify & update
+├── WEBPACK-GUIDE.md            # Webpack configuration details, user can remove it, if need to
 └── webpack.config.js
 ```
 
