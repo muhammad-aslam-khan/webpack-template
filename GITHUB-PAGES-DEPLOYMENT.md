@@ -24,15 +24,24 @@ Commit your changes to `main` before proceeding.
 
 ### Step 2: Switch to the Deployment Branch and Synchronize
 
+This step switches to the `gh-pages` deployment branch and merges the latest changes from `main` into it.
+
+**Option 1: Using the npm script**
+
+```bash
+npm run git:sync
+```
+
+**Option 2: Running the Git commands directly**
+
 ```bash
 git checkout gh-pages && git merge main --no-edit
 ```
 
-This command performs two operations:
+Both methods perform the following operations:
 
 - `git checkout gh-pages` switches to the deployment branch.
 - `git merge main --no-edit` merges the latest changes from `main` into `gh-pages`, keeping the deployment branch synchronized with the source branch.
-
 ### Step 3: Generate the Production Build
 
 ```bash
@@ -43,6 +52,16 @@ Webpack bundles the application and generates the production files inside the `d
 
 ### Step 4: Commit the Build Files
 
+This step stages the `dist` directory and commits the production build files to the deployment branch.
+
+**Option 1: Using the npm script**
+
+```bash
+npm run git:add-dist
+```
+
+**Option 2: Running the Git commands directly**
+
 ```bash
 git add dist -f && git commit -m "<Deployment commit>"
 ```
@@ -52,6 +71,16 @@ The `-f` flag forces Git to add the `dist` directory even though it is excluded 
 The deployment commit records the latest production build in the deployment branch.
 
 ### Step 5: Push the Build to GitHub Pages
+
+This step publishes the contents of the local `dist` directory to the remote `gh-pages` branch.
+
+**Option 1: Using the npm script**
+
+```bash
+npm run git:deploy
+```
+
+**Option 2: Running the Git command directly**
 
 ```bash
 git subtree push --prefix dist origin gh-pages
