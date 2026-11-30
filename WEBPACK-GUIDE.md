@@ -5,13 +5,12 @@ A reusable Webpack setup for JavaScript web projects. This template includes a d
 ## Contents
 
 1. [Webpack Configuration](#1-webpack-configuration)
-    - [Imports and Current Directory](#11-imports-and-current-directory)
-    - [Mode and Entry](#12-mode-and-entry)
-    - [Output](#13-output)
-    - [Source Maps](#14-source-maps)
-    - [Development Server](#15-development-server)
-    - [HTML Processing and Assets](#16-html-processing-and-assets)
-    - [CSS Compatibility](#17-css-compatibility)
+    - [Common Configuration](#11-common-configuration--webpackcommonjs)
+    - [Development Configuration](#12-development-configuration--webpackdevjs)
+    - [Production Configuration](#13-production-configuration--webpackprodjs)
+    - [CSS Support](#14-css-support)
+    - [HTML Processing and Assets](#15-html-processing-and-assets)
+    - [NPM Scripts](#16-npm-scripts--packagejson)
 
 2. [Getting Started](#2-getting-started)
     - [Prerequisites](#21-prerequisites)
@@ -24,18 +23,11 @@ A reusable Webpack setup for JavaScript web projects. This template includes a d
 
 ## 1. Webpack Configuration
 
-The `webpack.config.js` file contains the configuration used by Webpack to bundle the project, process assets, and run the development server.
+This template uses three configuration files to separate shared settings from development and production settings.
 
-Below is an explanation of its main settings.
+### 1.1 Common Configuration — `webpack.common.js`
 
-### 1.1 Imports and Current Directory
-
-```js
-import path from "node:path";
-import HtmlWebpackPlugin from "html-webpack-plugin";
-
-const currentDirectory = import.meta.dirname;
-```
+**Imports**
 
 - `node:path` provides utilities for resolving and working with file paths.
 - `HtmlWebpackPlugin` generates the final HTML file and automatically includes the generated JavaScript and CSS bundles.
@@ -43,83 +35,53 @@ const currentDirectory = import.meta.dirname;
 
 **Compatibility:** `import.meta.dirname` is supported in Node.js 20.11.0 and later. For older Node.js versions, use the alternative method included in the configuration comments.
 
-### 1.2 Mode and Entry
+This file contains settings shared by both builds:
 
-```js
-mode: "development",
-entry: {
-    main: "./src/index.js",
-},
+- **Entry:** Specifies the main JavaScript file (`src/index.js`).
+- **Output:** Defines the `dist` folder, bundle filenames, and asset location.
+- **Module rules:** Handles HTML files and image assets.
+- **HtmlWebpackPlugin:** Generates `index.html` and injects the bundled files.
+
+### 1.2 Development Configuration — `webpack.dev.js`
+
+Merges the common configuration with development-specific settings using `webpack-merge`.
+
+- `mode: "development"` enables development settings.
+- `devtool` enables source maps for debugging.
+- `devServer` configures the local development server, including its port, browser opening, and hot reloading.
+
+Start the development server with:
+
+```bash
+npm run dev
 ```
 
-- `mode` determines the build environment (`development` or `production`).
-- `entry` specifies the starting JavaScript file for Webpack.
+### 1.3 Production Configuration — `webpack.prod.js`
 
-The entry name (`main`) is used in the output filename through the `[name]` placeholder.
+Merges the common configuration with production-specific settings.
 
-### 1.3 Output
+- `mode: "production"` enables production optimizations.
+- `devtool: false` disables source maps unless required.
 
-```js
-output: {
-    path: path.resolve(currentDirectory, "dist"),
-    filename: "[name][contenthash].js",
-    cssFilename: "styles[contenthash].css",
-    clean: true,
-    assetModuleFilename: "assets/[name][contenthash][ext]",
-},
+Build the production files with:
+
+```bash
+npm run build
 ```
 
-The `output` property controls where and how the generated files are stored.
+The generated files are saved in the `dist` folder.
 
-- `path`: Specifies the output directory. In this template, all generated files are placed inside `dist`.
-- `filename`: Defines the JavaScript bundle filename. `[name]` represents the entry name, while `[contenthash]` generates a hash based on the file content.
-- `cssFilename`: Defines the name of the generated CSS file.
-- `clean`: Removes the previous build files from the output directory before generating a new build.
-- `assetModuleFilename`: Defines the folder and naming pattern for imported image assets. In this template, images are placed inside `dist/assets`.
+### 1.4 CSS Support
 
-### 1.4 Source Maps
+This template uses Webpack's built-in CSS support (Webpack 5.109.0 and later). Import stylesheets directly into JavaScript:
 
 ```js
-devtool: "eval-source-map",
+import "./styles.css";
 ```
 
-Source maps help trace errors back to the original source files.
+For older Webpack versions, use `css-loader` and `style-loader` with the alternative rule shown in the common configuration comments.
 
-- `"eval-source-map"` is suitable for development.
-- `"source-map"` generates separate source map files.
-- `false` disables source maps.
-
-For production builds, consider disabling source maps unless required.
-
-### 1.5 Development Server
-
-```js
-devServer: {
-    static: {
-        directory: path.resolve(currentDirectory, "dist"),
-    },
-    watchFiles: ["./src/template.html"],
-    port: 3300,
-    open: true,
-    hot: true,
-    compress: true,
-    historyApiFallback: true,
-},
-```
-
-The development server provides a local environment for testing the application.
-
-- `static.directory`: Directory from which static files are served.
-- `watchFiles`: Watches the HTML template for changes.
-- `port`: Sets the development server port.
-- `open`: Opens the application automatically in the browser.
-- `hot`: Enables Hot Module Replacement (HMR), where supported.
-- `compress`: Enables gzip compression.
-- `historyApiFallback`: Supports client-side routing by serving the main HTML page for applicable requests.
-
-**Note:** Keep the main HTML template at `src/template.html`. HtmlWebpackPlugin automatically injects the generated JavaScript and CSS bundles.
-
-### 1.6 HTML Processing and Assets
+### 1.5 HTML Processing and Assets
 
 `HtmlWebpackPlugin` generates the final HTML file, injects the bundled JavaScript and CSS, and supports dynamic template values. It can also inject favicon file directly from config file.
 
@@ -175,17 +137,23 @@ Use the following expression in `template.html` for a dynamic page title:
 
 **Note:** When the main template is excluded, its directly referenced images will not be processed by `html-loader`. Use JavaScript asset imports or static asset copying for those files.
 
-### 1.8 CSS Compatibility
+### 1.6 NPM Scripts — `package.json`
 
-This template uses Webpack's built-in CSS support, available in Webpack 5.109.0 and later. Import stylesheets directly into JavaScript:
+The `scripts` section defines commands for running the respective Webpack configurations:
 
-```js
-import "./styles.css";
+```json
+"scripts": {
+    "build": "webpack --config webpack.prod.js",
+    "dev": "webpack serve --config webpack.dev.js",
+    "start": "webpack serve --open --config webpack.dev.js"
+}
 ```
 
-Webpack extracts the stylesheet into a separate CSS file, named according to `output.cssFilename`.
+- `npm run dev`: Starts the development server using `webpack.dev.js`.
+- `npm start`: Starts the same development server and opens the browser.
+- `npm run build`: Runs the production build using `webpack.prod.js`.
 
-For older Webpack versions, install `css-loader` and `style-loader` and use the alternative CSS rule included in the configuration comments.
+The `--config` option tells Webpack which configuration file to use. These scripts let you switch between development and production without manually specifying the configuration each time.
 
 [Back to Contents](#contents)
 

@@ -11,13 +11,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Along with this add following path entry in "output" property
-// change the "currentDirectory" variable with "__dirname"
+// ALso, replace the "currentDirectory" variable with "__dirname"
 */
 
 export default {
-	mode: "development", // "production" or "development"
 	entry: {
-		main: "./src/index.js", // This entry file should be available with same name, or can be changes to match the actual entry file name
+		app: "./src/index.js", // This entry file should be available with same name, or can be changes to match the actual entry file name
 	},
 	output: {
 		path: path.resolve(currentDirectory, "dist"),
@@ -25,18 +24,6 @@ export default {
 		cssFilename: "styles[contenthash].css",
 		clean: true,
 		assetModuleFilename: "assets/[name][contenthash][ext]", // Folder path and file names for files build from 'src/assets' folder
-	},
-	devtool: "eval-source-map", // or "source-map", for production change it to false
-	devServer: {
-		static: {
-			directory: path.resolve(currentDirectory, "dist"),
-		},
-		watchFiles: ["./src/template.html"], // template.html file should exist in the src folder, do not add script and link tags for JS anc CSS
-		port: 3300, // Port number can be changed
-		open: true, // Open the http://localhost:[port] page when server is started
-		hot: true,
-		compress: true,
-		historyApiFallback: true,
 	},
 	module: {
 		rules: [
