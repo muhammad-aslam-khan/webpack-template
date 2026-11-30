@@ -6,8 +6,11 @@
   "scripts": {
     "build": "webpack",
     "build:prod": "webpack --mode production",
-    "dev": "webpack serve"
-  },
+    "dev": "webpack serve",
+    "git:sync": "git checkout gh-pages && git merge main --no-edit",
+    "git:add-dist": "git add dist -f && git commit",
+    "git:deploy": "git subtree push --prefix dist origin gh-pages"
+  }
   "keywords": [],
   "author": "",
   "license": "ISC",
